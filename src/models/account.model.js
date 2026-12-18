@@ -6,21 +6,25 @@ const accountSchema = new mongoose.Schema({
         required: true,
         index: true
     },
-    accountNumber: {
-        type: String,
-        unique: true
-    },
     currency:{
         type: String,
         default: 'INR'
     },
   status: {
-    enum: ['active', 'inactive','closed'],
-    message: '{VALUE} is not supported',
+    type: String,
+    enum: {
+        values: ['active', 'inactive', 'closed'],
+        message: 'Invalid account status'
+    },
+    default: 'active'
 }},{
     timestamps: true
 }
 );
+accountSchema.index({user:1,
+    status:1
+})  //compound index
+
 
 const accountModel = mongoose.model("account",accountSchema)
 module.exports = accountModel
