@@ -1,0 +1,32 @@
+const usermodel= require('../models/user.model');
+const jwt= require('jsonwebtoken');
+
+/** 
+* - userRegisterController
+* - POST /api/auth/register
+*/
+async function userRegisterController(req,res){
+    try{
+    const {email,password,Name}= req.body;
+    
+    const isExists = await usermodel.findOne({email})
+
+    if(isExists){
+        return res.status(400).json({message:"Email already exists",
+        status :"failed"
+    })
+   }
+
+   const user = await usermodel.create({email,Name,password});
+   const token = jwt.sign({id:user._id},process.env.JWT_SECRET,{expiresIn:"3d"});
+   res.cookie("token",token)
+   res.status(201).json({
+    user:{id:user._id, email:user.email, Name:user.Name}, message:"User registered successfully", status:"success", token});
+}
+
+catch(error){
+    console.error(error);
+    res.status(400).json({message:"Internal server error", status:"failed"});
+}
+}
+module.exports= {userRegisterController};
