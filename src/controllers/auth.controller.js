@@ -1,6 +1,6 @@
 const usermodel= require('../models/user.model');
 const jwt= require('jsonwebtoken');
-
+const emailService= require('../services/email.services');
 /** 
 * - userRegisterController
 * - POST /api/auth/register
@@ -22,6 +22,8 @@ async function userRegisterController(req,res){
    res.cookie("token",token)
    res.status(201).json({
     user:{id:user._id, email:user.email, Name:user.Name}, message:"User registered successfully", status:"success", token});
+
+    await emailService.sendRegistertionEmail(user.email, user.Name);
 }
 
 catch(error){
