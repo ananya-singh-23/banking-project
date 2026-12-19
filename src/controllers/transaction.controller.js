@@ -2,6 +2,7 @@ const transactionModel = require('../models/transaction.model');
 const ledgerModel = require('../models/ledger.model');
 const emailService = require('../services/email.services');
 const accountModel = require('../models/account.model');
+const userModel = require('../models/user.model');
 const mongoose = require('mongoose');
 /**
  * Controller function to create a new transaction
@@ -129,7 +130,13 @@ async function createTransaction(req, res) {
     /**
      * step 10: send email notification to both the sender and receiver of the transaction.
      */
-    await emailService.sendTransactionEmail(req.user.email, req.user.Name, amount, fromuserAccount._id, amount, touserAccount._id);
+    const recipient = await userModel.findById(touserAccount.user);
+    await Promise.all([
+        emailService.sendDebitEmail(req.user.email, req.user.Name, amount, touserAccount._id),
+        recipient?.email
+            ? emailService.sendCreditEmail(recipient.email, recipient.Name, amount, fromuserAccount._id)
+            : Promise.resolve()
+    ]);
 
     return res.status(201).json({
         message: "Transaction completed successfully",
@@ -189,6 +196,16 @@ async function createInitialFundsTransaction(req, res) {
     transaction.status = 'completed';
     await transaction.save({ session });
     await session.commitTransaction();
+
+    const recipient = await userModel.findById(touserAccount.user);
+    await Promise.all([
+        req.user.email
+            ? emailService.sendDebitEmail(req.user.email, req.user.Name, amount, touserAccount._id)
+            : Promise.resolve(),
+        recipient?.email
+            ? emailService.sendCreditEmail(recipient.email, recipient.Name, amount, fromuserAccount._id)
+            : Promise.resolve()
+    ]);
     
     return res.status(201).json({
         message: "Initial funds transaction completed successfully",
@@ -205,4 +222,73 @@ async function createInitialFundsTransaction(req, res) {
         session.endSession();
     }
 }   
-module.exports = { createTransaction, createInitialFundsTransaction };
+async function getTransactionsController(req, res) {
+    const accountIds = await accountModel.find({ user: req.user._id }).distinct('_id');
+    const query = req.user.systemuser
+        ? {}
+        : { $or: [{ fromAccount: { $in: accountIds } }, { toAccount: { $in: accountIds } }] };
+    const transactions = await transactionModel.find(query)
+        .populate({
+            path: 'fromAccount',
+            select: '_id user',
+            populate: { path: 'user', select: 'Name email' }
+        })
+        .populate({
+            path: 'toAccount',
+            select: '_id user',
+            populate: { path: 'user', select: 'Name email' }
+        })
+        .sort({ createdAt: -1 });
+    res.status(200).json({ transactions });
+}
+
+async function getLedgerController(req, res) {
+    const accountIds = await accountModel.find({ user: req.user._id }).distinct('_id');
+    const query = req.user.systemuser ? {} : { account: { $in: accountIds } };
+    const entries = await ledgerModel.find(query)
+        .populate({
+            path: 'account',
+            select: '_id user',
+            populate: { path: 'user', select: 'Name email' }
+        })
+        .populate({
+            path: 'transaction',
+            select: 'amount status createdAt fromAccount toAccount',
+            populate: [
+                { path: 'fromAccount', select: '_id user', populate: { path: 'user', select: 'Name email' } },
+                { path: 'toAccount', select: '_id user', populate: { path: 'user', select: 'Name email' } }
+            ]
+        })
+        .sort({ _id: -1 });
+
+    const grouped = new Map();
+    for (const entry of entries) {
+        const transactionId = entry.transaction?._id?.toString();
+        if (!transactionId) {
+            if (!grouped.has(entry._id.toString())) grouped.set(entry._id.toString(), entry);
+            continue;
+        }
+        if (!grouped.has(transactionId) || entry.type === 'debit') {
+            grouped.set(transactionId, entry);
+        }
+    }
+    res.status(200).json({ entries: [...grouped.values()] });
+}
+
+async function sendTestEmailController(req, res) {
+    if (!req.user.email) {
+        return res.status(400).json({ message: "No Gmail address is associated with this account" });
+    }
+    const sent = await emailService.sendEmail(
+        req.user.email,
+        'Northstar notification test',
+        'This is a test notification from Northstar Banking.',
+        '<p>This is a test notification from <strong>Northstar Banking</strong>.</p>'
+    );
+    if (!sent) {
+        return res.status(502).json({ message: "Gmail notification could not be sent. Check the server email configuration." });
+    }
+    res.status(200).json({ message: `Test notification sent to ${req.user.email}` });
+}
+
+module.exports = { createTransaction, createInitialFundsTransaction, getTransactionsController, getLedgerController, sendTestEmailController };

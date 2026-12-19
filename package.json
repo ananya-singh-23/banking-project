@@ -5,8 +5,9 @@
   "main": "index.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
-    "dev": "npx nodemon server.js",
-    "start": "node server.js"
+    "dev": "concurrently -k -n API,WEB -c blue,magenta \"npx nodemon server.js\" \"npm --prefix frontend run dev\"",
+    "start": "npm run build:frontend && node server.js",
+    "build:frontend": "npm --prefix frontend run build"
   },
   "keywords": [],
   "author": "",
@@ -20,5 +21,8 @@
     "jsonwebtoken": "^9.0.3",
     "mongoose": "^9.13.6",
     "nodemailer": "^10.6.7"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1"
   }
 }

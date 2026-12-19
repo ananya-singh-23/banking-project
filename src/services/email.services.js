@@ -35,8 +35,10 @@ const sendEmail = async (to, subject, text, html) => {
 
     console.log('Message sent: %s', info.messageId);
     console.log('Preview URL: %s', nodemailer.getTestMessageUrl(info));
+    return true;
   } catch (error) {
     console.error('Error sending email:', error);
+    return false;
   }
 };
 
@@ -55,6 +57,20 @@ async function sendTransactionEmail(userEmail,Name,amount,toaccount) {
   await sendEmail(userEmail, subject, text, html);
 }
 
+async function sendDebitEmail(userEmail, Name, amount, toAccount) {
+  const subject = 'Debit Alert';
+  const text = `Hello ${Name},\n\n₹${amount} was debited from your account for a transfer to account ${toAccount}.`;
+  const html = `<p>Hello ${Name},</p><p><strong>₹${amount}</strong> was debited from your account for a transfer to account ${toAccount}.</p>`;
+  await sendEmail(userEmail, subject, text, html);
+}
+
+async function sendCreditEmail(userEmail, Name, amount, fromAccount) {
+  const subject = 'Credit Alert';
+  const text = `Hello ${Name},\n\n₹${amount} was credited to your account from account ${fromAccount}.`;
+  const html = `<p>Hello ${Name},</p><p><strong>₹${amount}</strong> was credited to your account from account ${fromAccount}.</p>`;
+  await sendEmail(userEmail, subject, text, html);
+}
+
 async function sendTransactionFailedEmail(userEmail,Name,amount,toaccount) {
   const subject = 'Transaction Failed Notification';
   const text = `Hello ${Name},\n\nYour transaction of ${amount} to account ${toaccount} has failed. Please check your account balance and try again.`;
@@ -62,4 +78,4 @@ async function sendTransactionFailedEmail(userEmail,Name,amount,toaccount) {
   await sendEmail(userEmail, subject, text, html);
 }
 
-module.exports = { sendEmail, sendRegistertionEmail, sendTransactionEmail, sendTransactionFailedEmail };
+module.exports = { sendEmail, sendRegistertionEmail, sendTransactionEmail, sendTransactionFailedEmail, sendDebitEmail, sendCreditEmail };

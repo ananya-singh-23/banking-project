@@ -1,6 +1,6 @@
 const express = require("express")
-const { authMiddleware } = require("../middleware/auth.middleware")
-const { createAccountcontroller ,getAllAccountsController,getAccountBalanceController} = require("../controllers/account.controlller")
+const { authMiddleware, systemAuthMiddleware } = require("../middleware/auth.middleware")
+const { createAccountcontroller ,getAllAccountsController,getAccountBalanceController,getAllAccountsForSystemController,deleteAccountController,deleteAccountForSystemController} = require("../controllers/account.controlller")
 const router=express.Router()
 
 
@@ -18,11 +18,15 @@ router.post("/",authMiddleware,createAccountcontroller)
  */
 router.get("/",authMiddleware,getAllAccountsController)
 
+router.get("/system/all", systemAuthMiddleware, getAllAccountsForSystemController)
+router.delete("/system/:id", systemAuthMiddleware, deleteAccountForSystemController)
+
 /**
  * get /api/accounts/balance/:id
  * @description Get the balance of a specific account for the authenticated user
  * @access Private
  */
 router.get("/balance/:id", authMiddleware, getAccountBalanceController);
+router.delete("/:id", authMiddleware, deleteAccountController);
 
 module.exports = router

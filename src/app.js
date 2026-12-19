@@ -1,4 +1,6 @@
 const express= require('express');
+const path = require('path');
+const fs = require('fs');
 
 const cookieParser= require('cookie-parser');
 const app= express();
@@ -20,4 +22,13 @@ const transactionRouter= require('./routes/transaction.routes')
 app.use("/api/auth",authrouter);
 app.use("/api/accounts",accountRouter)
 app.use("/api/transactions",transactionRouter)
+
+const frontendDist = path.join(__dirname, '..', 'frontend', 'dist');
+if (fs.existsSync(frontendDist)) {
+    app.use(express.static(frontendDist));
+    app.get(/^(?!\/api(?:\/|$)).*/, (req, res) => {
+        res.sendFile(path.join(frontendDist, 'index.html'));
+    });
+}
+
 module.exports= app;
