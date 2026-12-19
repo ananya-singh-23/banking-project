@@ -1,38 +1,9 @@
 const express= require('express');
 const path = require('path');
 const fs = require('fs');
-const cors = require('cors');
 
 const cookieParser= require('cookie-parser');
 const app= express();
-
-
-
-const defaultAllowedOrigins = [
-    'https://banking-project-abup.vercel.app',
-    'https://frontend-one-orpin-22.vercel.app',
-    'http://localhost:5173',
-    'http://127.0.0.1:5173',
-];
-
-const configuredOrigins = (process.env.CORS_ORIGINS || '')
-    .split(',')
-    .map(origin => origin.trim())
-    .filter(Boolean);
-
-const allowedOrigins = [...new Set([...defaultAllowedOrigins, ...configuredOrigins])];
-
-app.use(cors({
-    origin(origin, callback) {
-        if (!origin || allowedOrigins.includes(origin)) {
-            return callback(null, true);
-        }
-        return callback(null, false);
-    },
-    credentials: true,
-    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-    allowedHeaders: ['Content-Type', 'Authorization'],
-}));
 
 // Middleware to parse JSON request bodies
 app.use(express.json());

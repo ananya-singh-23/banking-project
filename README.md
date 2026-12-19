@@ -109,13 +109,6 @@ CLIENT_SECRET=google-oauth-client-secret
 REFRESH_TOKEN=google-oasis-refresh-token
 ```
 
-For a separately deployed frontend, set these values:
-
-- Backend deployment environment: `CORS_ORIGINS=https://frontend-one-orpin-22.vercel.app`
-- Vercel frontend environment: `VITE_API_URL=https://your-backend-host.example.com`
-
-`VITE_API_URL` must point to the backend origin only (for example, `https://api.example.com`, not `/api`). The frontend appends routes such as `/api/auth/login`.
-
 Recommended variable names:
 
 - `JWT_SECRET`: signs and verifies authentication JWTs.
