@@ -1,0 +1,19 @@
+$kind: http-request
+url: http://localhost:3000/api/transactions/system/initial_funds
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+        "toAccount": "6b26204f2638627d315e84fc",
+        "fromAccount": "6b261fbd2638627d315e84f9",
+        "amount": 10000,
+        "idempotencyKey": "91479ac6-bab1-46e1-aead-8fc94d0552"
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{json_web_token_0uh9}}"
+order: 1000
