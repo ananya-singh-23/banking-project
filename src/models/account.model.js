@@ -18,7 +18,12 @@ const accountSchema = new mongoose.Schema({
         message: 'Invalid account status'
     },
     default: 'active'
-}},{
+},
+systemuser: {
+    type: Boolean,
+    default: false
+}
+},{
     timestamps: true
 }
 );

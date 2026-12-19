@@ -122,4 +122,68 @@ async function createTransaction(req, res) {
     });
 }
 
-module.exports = { createTransaction };
+async function createInitialFundsTransaction(req, res) {
+    const { toAccount, amount, idempotencyKey } = req.body;
+
+    if (!toAccount || !amount || !idempotencyKey) {
+        return res.status(400).json({ message: "Missing required fields", status: "failed" });
+    }
+
+    // Implementation for creating initial funds transaction
+    const touserAccount = await accountModel.findById(toAccount);
+    if (!touserAccount) {
+        return res.status(404).json({ message: "Account not found", status: "failed" });
+    }
+    //assuming the system user has sufficient funds to credit the user's account
+    const fromuserAccount = await accountModel.findOne({ systemuser: true,
+        user: req.user._id });
+    
+    if (!fromuserAccount) {
+        return res.status(404).json({ message: "System account not found", status: "failed" });
+    }
+
+    const session = await mongoose.startSession();
+    session.startTransaction(); 
+    try{
+    const [transaction] = await transactionModel.create([{
+        fromAccount: fromuserAccount._id,
+        toAccount: touserAccount._id,
+        amount: amount,
+        idempotencyKey: idempotencyKey,
+        status: 'pending'
+    }], { session });
+
+     await ledgerModel.create([{
+        account: fromuserAccount._id,
+        type: 'debit',
+        amount: amount,
+        transaction: transaction._id
+    }], { session });
+
+    await ledgerModel.create([{
+        account: touserAccount._id,
+        type: 'credit',
+        amount: amount,
+        transaction: transaction._id
+    }], { session });
+
+    transaction.status = 'completed';
+    await transaction.save({ session });
+    await session.commitTransaction();
+    
+    return res.status(201).json({
+        message: "Initial funds transaction completed successfully",
+        status: "success",
+        transaction: transaction
+    });
+     }
+    catch(error){
+        await session.abortTransaction();
+        console.error(error);
+        return res.status(500).json({ message: "Internal server error", status: "failed" });
+    }
+    finally {
+        session.endSession();
+    }
+}   
+module.exports = { createTransaction, createInitialFundsTransaction };

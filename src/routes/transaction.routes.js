@@ -1,6 +1,6 @@
 const {Router} = require('express');
-const { authMiddleware } = require('../middleware/auth.middleware');
-const { createTransaction } = require('../controllers/transaction.controller');
+const { authMiddleware ,systemAuthMiddleware} = require('../middleware/auth.middleware');
+const { createTransaction,createInitialFundsTransaction } = require('../controllers/transaction.controller');
 const transactionRouter = Router();
 
 /**
@@ -10,5 +10,10 @@ const transactionRouter = Router();
  */
 
 transactionRouter.post("/", authMiddleware, createTransaction);
-
+/**
+ * POST /api/transactions/system/initial_funds
+ * @description Create a new initial funds transaction for the authenticated system user
+ * @access Private (System User Only)
+ */
+transactionRouter.post("/system/initial_funds", systemAuthMiddleware, createInitialFundsTransaction);
 module.exports = transactionRouter;
