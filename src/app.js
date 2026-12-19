@@ -9,7 +9,7 @@ const app= express();
 
 
 app.use(cors({
-  origin: "https://banking-project-abup.vercel.app", // Replace with Vercel URL later for security
+  origin: process.env.FRONTEND_URL || "*", // Replace with Vercel URL later for security
   credentials: true
 }));
 
