@@ -6,6 +6,14 @@ const cors = require('cors');
 const cookieParser= require('cookie-parser');
 const app= express();
 
+
+
+app.use(cors({
+  origin: "https://banking-project-abup.vercel.app", // Replace with Vercel URL later for security
+  credentials: true
+}));
+
+
 const defaultAllowedOrigins = [
     'https://frontend-one-orpin-22.vercel.app',
     'http://localhost:5173',
