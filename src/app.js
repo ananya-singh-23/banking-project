@@ -8,12 +8,6 @@ const app= express();
 
 
 
-app.use(cors({
-  origin: process.env.FRONTEND_URL || "*", // Replace with Vercel URL later for security
-  credentials: true
-}));
-
-
 const defaultAllowedOrigins = [
     'https://frontend-one-orpin-22.vercel.app',
     'http://localhost:5173',
