@@ -1,6 +1,8 @@
 const usermodel= require('../models/user.model');
 const jwt= require('jsonwebtoken');
 const emailService= require('../services/email.services');
+
+const blacklistmodel=require("../models/blacklist.model")
 /** 
 * - userRegisterController
 * - POST /api/auth/register
@@ -58,4 +60,28 @@ async function userLoginController(req,res){
         res.status(400).json({message:"Internal server error", status:"failed"});
     }
 }
-module.exports= {userRegisterController, userLoginController};
+
+/**
+ * POST/api/auth/logout
+ * user logout controller
+ */
+async function userlogoutcontroller(req,res) {
+    const token=req.cookies?.token || req.headers.authorization?.split("")[1]
+
+    if (!token){
+        return res.status(400).json({
+            message:"user logged out successfully"
+        })
+    }
+    res.clearCookie("token")
+    await blacklistmodel.create({
+        token:token
+    })
+
+    res.status(200).json({
+        message:"user logout successfully"
+    })
+    
+}
+
+module.exports= {userRegisterController, userLoginController,userlogoutcontroller};

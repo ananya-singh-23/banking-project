@@ -13,4 +13,9 @@ router.post('/register', async (req, res) => {
 router.post('/login', async (req, res) => {
     await authController.userLoginController(req, res);
 });
+
+/*POST /api/auth/logout*/
+router.post('/logout', async (req, res) => {
+    await authController.userlogoutcontroller(req, res);
+});
 module.exports = router;
