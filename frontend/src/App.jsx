@@ -4,10 +4,11 @@ import './App.css'
 
 const TOKEN_KEY = 'banking_token'
 const USER_KEY = 'banking_user'
+const API_URL = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '')
 
 async function api(path, options = {}) {
   const token = localStorage.getItem(TOKEN_KEY)
-  const response = await fetch(path, {
+  const response = await fetch(`${API_URL}${path}`, {
     ...options,
     headers: {
       'Content-Type': 'application/json',
