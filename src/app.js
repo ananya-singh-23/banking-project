@@ -9,6 +9,16 @@ const app= express();
 app.use(express.json());
 app.use(cookieParser());
 
+const connectToDB = require('./config/db');
+const cors = require('cors');
+
+app.use(cors({ origin: true, credentials: true }));
+
+app.use(async (req, res, next) => {
+  await connectToDB();
+  next();
+});
+
 /**
  * Routes required
  */
