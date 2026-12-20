@@ -146,6 +146,53 @@ Open `http://localhost:3000`.
 
 The Express app serves `frontend/dist` if it exists and sends `index.html` for non-API routes.
 
+## Deployment
+
+The application is configured for deployment as a single Vercel project, with the React frontend and Express API served from the same domain. This avoids separate frontend/backend origins and CORS configuration.
+
+### Deploy with Vercel
+
+1. Push the repository to GitHub, GitLab, or Bitbucket.
+2. Import the repository in Vercel.
+3. Add the required environment variables in the Vercel project settings.
+4. Deploy the project.
+
+The repository includes [vercel.json](vercel.json), which builds the Vite frontend and configures `/api/*` requests for the Express API function. The Express API entry point is [api/index.js](api/index.js).
+
+Recommended Vercel environment variables:
+
+```env
+JWT_SECRET=replace-with-a-long-random-secret
+MONGO_URI=mongodb-deployment-connection-string
+
+EMAIL_USER=sender@gmail.com
+CLIENT_ID=google-oauth-client-id
+CLIENT_SECRET=google-oauth-client-secret
+REFRESH_TOKEN=google-oauth-refresh-token
+```
+
+If Gmail is not required for the initial deployment, the email variables may be omitted if the application code does not require them at startup. MongoDB and JWT configuration are required.
+
+### Vercel configuration
+
+- Framework Preset: Other
+- Build Command: `npm run build:frontend`
+- Output Directory: `frontend/dist`
+- Install Command: `npm install`
+
+These settings correspond to [vercel.json](vercel.json). Vercel should also detect [api/index.js](api/index.js) as the serverless API entry point.
+
+After deployment, verify:
+
+- Frontend routes and `/api/*` requests
+- MongoDB connectivity
+- JWT authentication
+- Gmail delivery, if configured
+
+For subsequent deployments, push changes to the connected Git branch or redeploy from the Vercel dashboard.
+
+Do not put secrets in `vercel.json`, commit them to the repository, or expose `VITE_*` variables unless they are intentionally public.
+
 ## API overview
 
 Send protected requests with:
